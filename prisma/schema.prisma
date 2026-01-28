@@ -1,0 +1,242 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// --- ENUMS ---
+
+enum Role {
+  SUPERADMIN
+  ADMIN
+  GUIDE
+  CUSTOMER
+}
+
+enum Plan {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  FAILED
+  REFUNDED
+}
+
+// --- MODELS ---
+
+model Organization {
+  id              String   @id @default(uuid())
+  name            String
+  slug            String   @unique
+  description     String?
+  logo            String?
+  
+  // Contato & Localização
+  email           String?
+  phone           String?
+  address         String?
+  
+  // SaaS Config
+  plan            Plan     @default(FREE)
+  commissionRate  Decimal  @default(0.10) @db.Decimal(5, 2) // Ex: 0.10 correspond a 10%
+  stripeAccountId String?  @unique // Para Split de Pagamento
+  
+  // Relacionamentos
+  users           User[]
+  tours           Tour[]
+  settings        OrgSettings?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([slug])
+}
+
+model OrgSettings {
+  id               String       @id @default(uuid())
+  organizationId   String       @unique
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  cancellationPolicy String?    @db.Text
+  timezone           String     @default("UTC")
+  currency           String     @default("BRL")
+  
+  // Webhooks/Notificações
+  notifyOnBooking    Boolean    @default(true)
+}
+
+model User {
+  id              String        @id @default(uuid())
+  email           String        @unique
+  name            String?
+  passwordHash    String
+  role            Role          @default(CUSTOMER)
+  isActive        Boolean       @default(true)
+  
+  // Tenant Relation
+  organizationId  String?
+  organization    Organization? @relation(fields: [organizationId], references: [id])
+  
+  // Customer Data
+  bookings        Booking[]
+  reviews         Review[]
+  
+  // Security
+  refreshTokens   RefreshToken[]
+  auditLogs       AuditLog[]
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([email])
+  @@index([organizationId])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Tour {
+  id              String        @id @default(uuid())
+  title           String
+  slug            String
+  description     String        @db.Text
+  highlights      String[]      // Principais pontos do passeio
+  
+  price           Decimal       @db.Decimal(10, 2)
+  duration        Int           // em minutos
+  maxCapacity     Int
+  minAge          Int?
+  
+  // Multi-tenancy
+  organizationId  String
+  organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  // Relacionamentos
+  bookings        Booking[]
+  availability    Availability[]
+  images          TourImage[]
+  reviews         Review[]
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+}
+
+model TourImage {
+  id        String   @id @default(uuid())
+  url       String
+  isMain    Boolean  @default(false)
+  tourId    String
+  tour      Tour     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+}
+
+model Availability {
+  id        String   @id @default(uuid())
+  tourId    String
+  tour      Tour     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  
+  date      DateTime // Data e hora do início
+  capacity  Int      // Vagas totais disponíveis para este horário específico
+  
+  createdAt DateTime @default(now())
+
+  @@index([tourId, date])
+}
+
+model Booking {
+  id               String        @id @default(uuid())
+  shortId          String        @unique // ID amigável para o cliente (ex: ABC-123)
+  
+  tourId           String
+  tour             Tour          @relation(fields: [tourId], references: [id])
+  
+  customerId       String
+  customer         User          @relation(fields: [customerId], references: [id])
+  
+  status           BookingStatus @default(PENDING)
+  paymentStatus    PaymentStatus @default(UNPAID)
+  
+  // Financeiro
+  totalAmount      Decimal       @db.Decimal(10, 2)
+  commissionAmount Decimal       @db.Decimal(10, 2) // Parte da plataforma
+  netAmount        Decimal       @db.Decimal(10, 2) // Parte do guia
+  
+  currency         String        @default("BRL")
+  
+  bookingDate      DateTime      // Data do passeio
+  participants     Int           @default(1)
+  
+  // Stripe Integration
+  paymentIntentId  String?       @unique
+  
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([tourId])
+  @@index([customerId])
+  @@index([status])
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  rating    Int      @default(5)
+  comment   String?  @db.Text
+  
+  tourId    String
+  tour      Tour     @relation(fields: [tourId], references: [id])
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  
+  createdAt DateTime @default(now())
+
+  @@unique([tourId, userId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  
+  action    String   // Ex: "TOUR_CREATE", "BOOKING_CANCEL"
+  entity    String   // Nome da tabela afetada
+  entityId  String   // ID do registro afetado
+  
+  oldValue  Json?
+  newValue  Json?
+  
+  ipAddress String?
+  userAgent String?
+  
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([entity, entityId])
+}
