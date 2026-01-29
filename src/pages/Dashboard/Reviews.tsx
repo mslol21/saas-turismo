@@ -4,32 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Star, ThumbsUp, MessageSquare } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 
-const reviews = [
-  {
-    id: 1,
-    user: "Ana Clara",
-    rating: 5,
-    date: "2 dias atrás",
-    comment: "Passeio incrível! O guia foi super atencioso e conhecia muito sobre a história local. Recomendo demais!",
-    tour: "City Tour Histórico"
-  },
-  {
-    id: 2,
-    user: "Roberto Souza",
-    rating: 4,
-    date: "1 semana atrás",
-    comment: "Muito bom, mas achamos que o tempo na cachoeira foi curto. De resto, tudo perfeito.",
-    tour: "Trilha da Cachoeira"
-  },
-  {
-    id: 3,
-    user: "Fernanda Lima",
-    rating: 5,
-    date: "2 semanas atrás",
-    comment: "Experiência gastronômica única. Saímos rolando de tanto comer! Hahaha",
-    tour: "Tour Gastronômico"
-  }
-];
+const reviews: any[] = [];
 
 export default function GuideReviews() {
   return (
@@ -38,39 +13,37 @@ export default function GuideReviews() {
         <h1 className="font-heading font-bold text-3xl">Avaliações e Feedback</h1>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card>
+          <Card className="rounded-[1.5rem] border-border/50 shadow-soft">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Nota Média</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Nota Média</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex items-center gap-2">
-                <span className="text-4xl font-bold">4.9</span>
-                <div className="flex text-yellow-400">
-                  <Star className="w-5 h-5 fill-current" />
-                  <Star className="w-5 h-5 fill-current" />
-                  <Star className="w-5 h-5 fill-current" />
-                  <Star className="w-5 h-5 fill-current" />
-                  <Star className="w-5 h-5 fill-current" />
+              <div className="flex items-center gap-3">
+                <span className="text-5xl font-extrabold tracking-tighter">0.0</span>
+                <div className="flex text-muted/30">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className="w-5 h-5 fill-current" />
+                  ))}
                 </div>
               </div>
-              <p className="text-sm text-muted-foreground mt-2">Baseado em 142 avaliações</p>
+              <p className="text-xs font-medium text-muted-foreground mt-3">Você ainda não recebeu avaliações</p>
             </CardContent>
           </Card>
 
-          <Card className="col-span-2">
+          <Card className="col-span-2 rounded-[1.5rem] border-border/50 shadow-soft">
             <CardHeader>
-              <CardTitle>Distribuição de Notas</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Distribuição de Notas</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-4">
               {[5, 4, 3, 2, 1].map((rating) => (
                 <div key={rating} className="flex items-center gap-4">
-                  <div className="flex items-center gap-1 w-12">
-                    <span className="font-bold">{rating}</span>
-                    <Star className="w-3 h-3 text-muted-foreground" />
+                  <div className="flex items-center gap-1.5 w-12">
+                    <span className="font-bold text-sm">{rating}</span>
+                    <Star className="w-3.5 h-3.5 text-muted-foreground/40" />
                   </div>
-                  <Progress value={rating === 5 ? 85 : rating === 4 ? 10 : 5} className="h-2" />
-                  <span className="text-xs text-muted-foreground w-12 text-right">
-                    {rating === 5 ? '85%' : rating === 4 ? '10%' : '5%'}
+                  <Progress value={0} className="h-2 bg-muted/30" />
+                  <span className="text-xs font-bold text-muted-foreground/40 w-12 text-right">
+                    0%
                   </span>
                 </div>
               ))}
@@ -78,41 +51,15 @@ export default function GuideReviews() {
           </Card>
         </div>
 
-        <h2 className="font-heading font-semibold text-xl pt-4">Comentários Recentes</h2>
+        <h2 className="font-heading font-bold text-xl pt-4">Comentários Recentes</h2>
         <div className="grid gap-4">
-          {reviews.map((review) => (
-            <Card key={review.id}>
-              <CardContent className="p-6">
-                <div className="flex justify-between items-start mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary">
-                      {review.user[0]}
-                    </div>
-                    <div>
-                      <h4 className="font-semibold">{review.user}</h4>
-                      <p className="text-xs text-muted-foreground">{review.tour} • {review.date}</p>
-                    </div>
-                  </div>
-                  <div className="flex text-yellow-400">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className={`w-4 h-4 ${i < review.rating ? 'fill-current' : 'text-muted-foreground'}`} />
-                    ))}
-                  </div>
-                </div>
-                <p className="text-muted-foreground mb-4">"{review.comment}"</p>
-                <div className="flex gap-4">
-                  <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary">
-                    <ThumbsUp className="w-4 h-4 mr-2" />
-                    Útil
-                  </Button>
-                  <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary">
-                    <MessageSquare className="w-4 h-4 mr-2" />
-                    Responder
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+          <div className="text-center py-20 bg-muted/10 rounded-[2rem] border border-dashed border-border/50">
+            <Star className="w-12 h-12 mx-auto mb-4 opacity-20 text-primary" />
+            <h3 className="font-heading font-bold text-lg mb-2">Sem comentários ainda</h3>
+            <p className="text-muted-foreground text-sm max-w-xs mx-auto">
+              As avaliações dos seus clientes aparecerão aqui assim que você realizar seus primeiros passeios.
+            </p>
+          </div>
         </div>
       </div>
     </DashboardLayout>

@@ -10,6 +10,7 @@ import Register from "./pages/Register";
 import GuideDashboard from "./pages/GuideDashboard";
 import GuideTours from "./pages/Dashboard/Tours";
 import NewTour from "./pages/Dashboard/NewTour";
+import EditTour from "./pages/Dashboard/EditTour";
 import GuideCalendar from "./pages/Dashboard/Calendar";
 import GuideEarnings from "./pages/Dashboard/Earnings";
 import GuideReviews from "./pages/Dashboard/Reviews";
@@ -17,6 +18,9 @@ import GuideSettings from "./pages/Dashboard/Settings";
 import Guides from "./pages/Guides";
 import About from "./pages/About";
 import AdminDashboard from "./pages/AdminDashboard";
+import TourDetail from "./pages/TourDetail";
+import Checkout from "./pages/Checkout";
+import MyBookings from "./pages/MyBookings";
 import NotFound from "./pages/NotFound";
 import { AuthProvider } from "./contexts/AuthContext";
 
@@ -39,12 +43,15 @@ const App = () => (
             <Route path="/guide/dashboard" element={<GuideDashboard />} />
             <Route path="/guide/tours" element={<GuideTours />} />
             <Route path="/guide/tours/new" element={<NewTour />} />
+            <Route path="/guide/tours/edit/:id" element={<EditTour />} />
             <Route path="/guide/calendar" element={<GuideCalendar />} />
             <Route path="/guide/earnings" element={<GuideEarnings />} />
             <Route path="/guide/reviews" element={<GuideReviews />} />
             <Route path="/guide/settings" element={<GuideSettings />} />
             <Route path="/admin" element={<AdminDashboard />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="/tour/:id" element={<TourDetail />} />
+            <Route path="/checkout/:id" element={<Checkout />} />
+            <Route path="/my-bookings" element={<MyBookings />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

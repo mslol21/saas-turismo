@@ -1,73 +1,87 @@
+import { Link } from "react-router-dom";
 import { Compass, Mountain, Building2, Utensils, Church, Camera } from "lucide-react";
 
 const categories = [
   {
     icon: Compass,
     name: "Aventura",
-    description: "Trilhas, mergulho e adrenalina",
-    color: "from-emerald-500 to-teal-600",
+    description: "Trilhas e adrenalina",
+    color: "from-[#059669] to-[#10b981]",
+    bg: "bg-emerald-50",
   },
   {
     icon: Mountain,
     name: "Natureza",
-    description: "Parques, cachoeiras e paisagens",
-    color: "from-green-500 to-emerald-600",
+    description: "Parques e cachoeiras",
+    color: "from-[#047857] to-[#059669]",
+    bg: "bg-green-50",
   },
   {
     icon: Building2,
     name: "City Tour",
-    description: "Conheça a cidade a fundo",
-    color: "from-blue-500 to-indigo-600",
+    description: "História e arquitetura",
+    color: "from-[#1d4ed8] to-[#3b82f6]",
+    bg: "bg-blue-50",
   },
   {
     icon: Utensils,
-    name: "Gastronômico",
-    description: "Sabores e receitas locais",
-    color: "from-orange-500 to-red-500",
+    name: "Gastronomia",
+    description: "Sabores regionais",
+    color: "from-[#ea580c] to-[#f97316]",
+    bg: "bg-orange-50",
   },
   {
     icon: Church,
     name: "Cultural",
-    description: "História, arte e tradições",
-    color: "from-purple-500 to-pink-600",
+    description: "Arte e tradições",
+    color: "from-[#7c3aed] to-[#8b5cf6]",
+    bg: "bg-purple-50",
   },
   {
     icon: Camera,
     name: "Fotografia",
-    description: "Cenários incríveis para fotos",
-    color: "from-pink-500 to-rose-600",
+    description: "Cenários instagráveis",
+    color: "from-[#db2777] to-[#ec4899]",
+    bg: "bg-pink-50",
   },
 ];
 
 const CategoriesSection = () => {
   return (
-    <section className="py-20 lg:py-28">
-      <div className="container mx-auto px-4">
+    <section className="py-24 lg:py-32 relative overflow-hidden bg-white/40">
+      {/* Decorative Blur */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+      
+      <div className="container mx-auto px-4 relative z-10">
         {/* Header */}
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="badge-category mb-4 inline-block">Categorias</span>
-          <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4">
-            Que tipo de experiência você busca?
+        <div className="text-center max-w-2xl mx-auto mb-16">
+          <span className="badge-category mb-4 inline-block shadow-sm">Categorias</span>
+          <h2 className="font-heading text-4xl md:text-5xl font-black mb-6 tracking-tight leading-tight">
+            Qual será o seu <span className="text-primary underline decoration-accent/30 decoration-8 underline-offset-4">próximo destino?</span>
           </h2>
-          <p className="text-muted-foreground">
-            Explore nossas categorias e encontre o passeio perfeito para você
+          <p className="text-muted-foreground text-lg font-medium">
+            Explore nossas categorias e encontre a jornada que mais combina com seu espírito explorador.
           </p>
         </div>
 
         {/* Categories Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 md:gap-8">
           {categories.map((category, index) => (
-            <button
+            <Link
               key={category.name}
-              className="group p-6 rounded-2xl bg-card hover:bg-muted transition-all duration-300 text-center animate-fade-in"
+              to={`/tours?category=${category.name}`}
+              className="group relative p-8 rounded-[2.5rem] bg-white border border-border/50 hover:border-primary/20 transition-all duration-500 shadow-soft hover:shadow-elevated text-center animate-fade-in block"
               style={{ animationDelay: `${index * 0.1}s` }}
             >
-              <div className={`w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br ${category.color} flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
-                <category.icon className="w-7 h-7 text-primary-foreground" />
+              <div className={`w-20 h-20 mx-auto mb-6 rounded-3xl bg-gradient-to-br ${category.color} flex items-center justify-center group-hover:rotate-6 group-hover:scale-110 transition-all duration-500 shadow-lg group-hover:shadow-primary/20`}>
+                <category.icon className="w-9 h-9 text-white" />
               </div>
-              <h3 className="font-heading font-semibold mb-1">{category.name}</h3>
-              <p className="text-sm text-muted-foreground">{category.description}</p>
-            </button>
+              <h3 className="font-heading font-extrabold text-xl mb-2 group-hover:text-primary transition-colors">{category.name}</h3>
+              <p className="text-sm text-muted-foreground font-medium leading-relaxed">{category.description}</p>
+              
+              {/* Subtle hover effect */}
+              <div className={`absolute inset-0 ${category.bg} opacity-0 group-hover:opacity-10 transition-opacity rounded-[2.5rem]`} />
+            </Link>
           ))}
         </div>
       </div>
@@ -76,3 +90,4 @@ const CategoriesSection = () => {
 };
 
 export default CategoriesSection;
+

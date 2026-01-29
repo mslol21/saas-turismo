@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -5,16 +6,20 @@ import { Map, Shield, Users, Heart } from "lucide-react";
 
 const About = () => {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Header />
       
-      <main className="pt-24 pb-20">
+      <main className="pt-32 pb-20 relative overflow-hidden">
+        {/* Background Decorations */}
+        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-secondary/5 rounded-full blur-3xl -z-10" />
+
         {/* Hero Section */}
-        <section className="container mx-auto px-4 mb-20 text-center">
-          <h1 className="font-heading text-4xl md:text-5xl font-bold mb-6 text-gradient">
-            Reconectando Pessoas e Lugares
+        <section className="container mx-auto px-4 mb-24 text-center relative z-10">
+          <span className="badge-category mb-6 inline-block shadow-sm">Nossa Missão</span>
+          <h1 className="font-heading text-4xl md:text-6xl font-black mb-8 tracking-tight leading-tight">
+            Reconectando <span className="logo-text">Pessoas</span> e Lugares
           </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-medium leading-relaxed">
             Somos uma plataforma dedicada a transformar a maneira como você viaja, 
             conectando exploradores a guias locais apaixonados por suas culturas.
           </p>
@@ -111,11 +116,11 @@ const About = () => {
                 Seja descobrindo novos lugares ou compartilhando sua cidade, há um lugar para você na nossa comunidade.
               </p>
               <div className="flex flex-col sm:flex-row justify-center gap-4 pt-4">
-                <Button variant="secondary" size="lg" className="font-semibold">
-                  Começar a Explorar
+                <Button variant="secondary" size="lg" asChild className="font-semibold rounded-2xl h-14 px-8 shadow-xl hover:scale-105 transition-transform">
+                  <Link to="/tours">Começar a Explorar</Link>
                 </Button>
-                <Button variant="outline" size="lg" className="bg-transparent border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary">
-                  Tornar-se Guia
+                <Button variant="outline" size="lg" asChild className="bg-transparent border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary rounded-2xl h-14 px-8 transition-all">
+                  <Link to="/register?role=guide">Tornar-se Guia</Link>
                 </Button>
               </div>
             </div>

@@ -96,28 +96,11 @@ export default function GuideCalendar() {
           <div className="space-y-4">
             <h2 className="font-semibold text-lg">Agendamentos para {date?.toLocaleDateString()}</h2>
             
-            {/* Mock events */}
-            <Card className="hover:bg-muted/50 transition-colors">
-              <CardContent className="p-4 flex items-center gap-4">
-                <div className="w-2 h-12 bg-green-500 rounded-full"></div>
-                <div>
-                  <h4 className="font-semibold">Trilha da Cachoeira</h4>
-                  <p className="text-sm text-muted-foreground">14:00 - 18:00 • 4 Pessoas</p>
-                </div>
-                <Badge className="ml-auto bg-green-100 text-green-700">Confirmado</Badge>
-              </CardContent>
-            </Card>
-
-            <Card className="hover:bg-muted/50 transition-colors">
-              <CardContent className="p-4 flex items-center gap-4">
-                <div className="w-2 h-12 bg-yellow-500 rounded-full"></div>
-                <div>
-                  <h4 className="font-semibold">City Tour Noturno</h4>
-                  <p className="text-sm text-muted-foreground">19:00 - 22:00 • 2 Pessoas</p>
-                </div>
-                <Badge className="ml-auto bg-yellow-100 text-yellow-700">Pendente</Badge>
-              </CardContent>
-            </Card>
+            {/* Empty state instead of mock events */}
+            <div className="text-center py-12 text-muted-foreground bg-muted/10 rounded-2xl border border-dashed border-border">
+              <Calendar className="w-10 h-10 mx-auto mb-3 opacity-20" />
+              <p className="font-medium text-sm px-4">Nenhum agendamento encontrado para esta data.</p>
+            </div>
           </div>
         </div>
       </div>

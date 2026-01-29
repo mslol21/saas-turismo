@@ -1,11 +1,12 @@
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { 
   MapPin, LayoutDashboard, Calendar, Map, DollarSign, 
-  Star, Settings, Bell, Menu, X 
+  Star, Settings, Bell, Menu, X, User as UserIcon
 } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -15,13 +16,22 @@ const navItems = [
   { label: "Dashboard", href: "/guide/dashboard", icon: LayoutDashboard },
   { label: "Meus Passeios", href: "/guide/tours", icon: Map },
   { label: "Calendário", href: "/guide/calendar", icon: Calendar },
-  { label: "Ganhos", href: "/guide/earnings", icon: DollarSign },
   { label: "Avaliações", href: "/guide/reviews", icon: Star },
 ];
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading && user && user.role === 'CUSTOMER') {
+      navigate("/");
+    }
+  }, [user, loading, navigate]);
+
+  if (loading) return null;
 
   return (
     <div className="min-h-screen bg-muted/30">
@@ -30,11 +40,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         <div className="flex flex-col h-full">
           {/* Logo */}
           <div className="p-6 border-b border-border">
-            <Link to="/" className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-                <MapPin className="w-5 h-5 text-primary-foreground" />
-              </div>
-              <span className="font-heading font-bold text-lg">TourConnect</span>
+            <Link to="/" className="flex items-center gap-3">
+              <img src="/images/logo.png" alt="Routa Logo" className="w-9 h-9 object-contain" />
+              <span className="font-heading font-bold text-lg tracking-tight">Routa</span>
             </Link>
           </div>
 
@@ -62,10 +70,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           {/* User */}
           <div className="p-4 border-t border-border">
             <div className="flex items-center gap-3">
-              <img src="https://i.pravatar.cc/100?img=3" alt="Guide" className="w-10 h-10 rounded-full" />
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <UserIcon className="w-6 h-6 text-primary" />
+              </div>
               <div className="flex-1 min-w-0">
-                <div className="font-medium truncate">Carlos Silva</div>
-                <div className="text-sm text-muted-foreground">Guia verificado</div>
+                <div className="font-medium truncate">{user?.name || "Usuário"}</div>
+                <div className="text-sm text-muted-foreground capitalize">
+                  {user?.role === 'GUIDE' || user?.role === 'ADMIN' ? 'Guia Verificado' : 'Viajante'}
+                </div>
               </div>
               <Link to="/guide/settings">
                 <Button variant="ghost" size="icon">

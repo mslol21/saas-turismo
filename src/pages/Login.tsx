@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import Header from "@/components/layout/Header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,41 +14,45 @@ const Login = () => {
 
   const { login } = useAuth();
   const navigate = useNavigate();
-  const { toast } = useToast();
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      await login({ email, password });
-      toast({ title: "Login realizado com sucesso!" });
-      navigate("/guide/dashboard");
+      const user = await login({ email, password });
+      toast.success("Login realizado com sucesso!");
+      
+      if (user.role === 'GUIDE' || user.role === 'ADMIN') {
+        navigate("/guide/dashboard");
+      } else {
+        navigate("/");
+      }
     } catch (error: any) {
       console.error("Erro no login:", error);
-      toast({
-        variant: "destructive",
-        title: "Erro ao entrar",
-        description: error.response?.data?.error || "Verifique suas credenciais e tente novamente.",
-      });
+      toast.error(error.response?.data?.error || "Verifique suas credenciais e tente novamente.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Header />
       
-      <main className="pt-24 pb-20 min-h-screen flex items-center">
-        <div className="container mx-auto px-4">
+      <main className="pt-24 pb-20 min-h-screen flex items-center relative overflow-hidden">
+        {/* Decorative background element */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-3xl -z-10" />
+
+        <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-md mx-auto">
             {/* Logo */}
             <div className="text-center mb-8">
-              <Link to="/" className="inline-flex items-center gap-2 mb-6">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-                  <MapPin className="w-6 h-6 text-primary-foreground" />
+              <Link to="/" className="inline-flex items-center gap-3 mb-6 group">
+                <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform duration-500">
+                  <img src="/images/logo.png" alt="Routa Logo" className="w-10 h-10 object-contain" />
                 </div>
+                <span className="logo-text text-3xl">Routa</span>
               </Link>
               <h1 className="font-heading text-2xl md:text-3xl font-bold mb-2">
                 Bem-vindo de volta!

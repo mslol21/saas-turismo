@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { ImageUpload } from '@/components/ui/ImageUpload';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 
 export default function NewTour() {
   const navigate = useNavigate();
@@ -33,7 +33,12 @@ export default function NewTour() {
       navigate('/guide/tours');
     } catch (error: any) {
       console.error(error);
-      toast.error(error.response?.data?.error || 'Erro ao criar passeio');
+      const backendError = error.response?.data?.error;
+      if (Array.isArray(backendError)) {
+        toast.error(`Erro de validação: ${backendError[0]?.message || 'Verifique os campos'}`);
+      } else {
+        toast.error(backendError || 'Erro ao criar passeio');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -139,6 +144,69 @@ export default function NewTour() {
                 }}
               />
                {form.formState.errors.highlights && <p className="text-destructive text-sm">{form.formState.errors.highlights.message}</p>}
+            </div>
+          </div>
+
+          {/* Disponibilidade */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between border-b pb-2">
+              <h2 className="text-lg font-semibold">Horários Disponíveis</h2>
+              <Button 
+                type="button" 
+                variant="outline" 
+                size="sm"
+                onClick={() => {
+                  const current = form.getValues('availability') || [];
+                  form.setValue('availability', [...current, { date: '', capacity: form.getValues('maxCapacity') || 10 }]);
+                }}
+              >
+                + Adicionar Horário
+              </Button>
+            </div>
+            
+            <div className="space-y-4">
+              {(form.watch('availability') || []).map((_, index) => (
+                <div key={index} className="flex gap-4 p-4 bg-muted/20 rounded-xl border border-border/50 items-end">
+                  <div className="flex-1 space-y-2">
+                    <Label>Data e Hora</Label>
+                    <Input 
+                      type="datetime-local" 
+                      onChange={(e) => {
+                        const current = form.getValues('availability')!;
+                        current[index].date = new Date(e.target.value).toISOString();
+                        form.setValue('availability', [...current]);
+                      }}
+                    />
+                  </div>
+                  <div className="w-32 space-y-2">
+                    <Label>Vagas</Label>
+                    <Input 
+                      type="number" 
+                      defaultValue={form.getValues('maxCapacity')}
+                      onChange={(e) => {
+                        const current = form.getValues('availability')!;
+                        current[index].capacity = parseInt(e.target.value);
+                        form.setValue('availability', [...current]);
+                      }}
+                    />
+                  </div>
+                  <Button 
+                    type="button" 
+                    variant="ghost" 
+                    size="icon" 
+                    className="text-destructive"
+                    onClick={() => {
+                      const current = form.getValues('availability')!.filter((_, i) => i !== index);
+                      form.setValue('availability', current);
+                    }}
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                </div>
+              ))}
+              {(!form.watch('availability') || form.watch('availability')?.length === 0) && (
+                <p className="text-sm text-muted-foreground text-center py-4 italic">Nenhum horário adicionado.</p>
+              )}
             </div>
           </div>
 

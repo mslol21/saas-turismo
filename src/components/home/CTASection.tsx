@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, MapPin } from "lucide-react";
 
@@ -27,12 +28,14 @@ const CTASection = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="xl" variant="heroOutline">
-              Explorar passeios
-              <ArrowRight className="w-5 h-5" />
+            <Button size="xl" variant="heroOutline" asChild>
+              <Link to="/tours">
+                Explorar passeios
+                <ArrowRight className="w-5 h-5" />
+              </Link>
             </Button>
-            <Button size="xl" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90">
-              Seja um guia
+            <Button size="xl" asChild className="bg-primary-foreground text-primary hover:bg-primary-foreground/90">
+              <Link to="/register?role=guide">Seja um guia</Link>
             </Button>
           </div>
         </div>

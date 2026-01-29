@@ -18,6 +18,16 @@ export const tourService = {
     return response.data;
   },
 
+  getTourById: async (id: string): Promise<Tour> => {
+    const response = await api.get(`/tours/${id}`);
+    return response.data;
+  },
+
+  updateTour: async (id: string, data: TourInput): Promise<Tour> => {
+    const response = await api.put(`/my-tours/${id}`, data);
+    return response.data;
+  },
+
   deleteTour: async (id: string): Promise<void> => {
     await api.delete(`/my-tours/${id}`);
   }

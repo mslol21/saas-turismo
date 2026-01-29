@@ -1,32 +1,35 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../prisma.ts';
 import { AuthRequest } from '../middlewares/auth.ts';
 import { TourInput } from '../../shared/validators/index.ts';
 
-const prisma = new PrismaClient();
-
-/**
- * Exemplo de como usar o Multi-tenancy nas consultas.
- * Em um sistema real, você pode estender o Prisma Client para injetar
- * automaticamente esses filtros (Prisma Client Extensions).
- */
 export class TourService {
-  /**
-   * Lista apenas passeios da organização do usuário logado
-   */
   async listMyTours(req: AuthRequest) {
     const organizationId = req.user?.organizationId;
 
     return await prisma.tour.findMany({
       where: {
-        organizationId: organizationId, // Isolamento de tenant
+        organizationId: organizationId,
+      },
+      include: {
+        images: true,
+        _count: { select: { reviews: true } }
       },
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  /**
-   * Cria um passeio garantindo o vínculo com o tenant correto
-   */
+  async listPublicTours() {
+    return await prisma.tour.findMany({
+      include: {
+        organization: { select: { name: true, logo: true } },
+        images: true,
+        reviews: { select: { rating: true } },
+        _count: { select: { reviews: true } }
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
   async createTour(req: AuthRequest, data: TourInput) {
     if (!req.user?.organizationId) throw new Error('Organização não identificada');
 
@@ -44,13 +47,77 @@ export class TourService {
         images: {
           create: data.images?.map(url => ({
             url: url,
-            isMain: false // O frontend pode definir qual é a principal depois
+            isMain: false
+          }))
+        },
+        availability: {
+          create: data.availability?.map(av => ({
+            date: new Date(av.date),
+            capacity: av.capacity
           }))
         }
       },
       include: {
-        images: true
+        images: true,
+        availability: true
       }
+    });
+  }
+
+  async updateTour(req: AuthRequest, id: string, data: TourInput) {
+    const organizationId = req.user?.organizationId;
+    if (!organizationId) throw new Error('Organização não identificada');
+
+    // Verificar se o tour pertence à organização
+    const tour = await prisma.tour.findUnique({
+      where: { id, organizationId }
+    });
+
+    if (!tour) throw new Error('Passeio não encontrado ou acesso negado');
+
+    return await prisma.tour.update({
+      where: { id },
+      data: {
+        title: data.title,
+        slug: data.slug,
+        description: data.description,
+        highlights: data.highlights,
+        price: data.price,
+        duration: data.duration,
+        maxCapacity: data.maxCapacity,
+        minAge: data.minAge,
+        // Simplificado: remove imagens e cria novas (ou logica mais complexa)
+        images: {
+          deleteMany: {},
+          create: data.images?.map(url => ({ url, isMain: false }))
+        },
+        availability: {
+          deleteMany: {},
+          create: data.availability?.map(av => ({
+            date: new Date(av.date),
+            capacity: av.capacity
+          }))
+        }
+      },
+      include: {
+        images: true,
+        availability: true
+      }
+    });
+  }
+
+  async deleteTour(req: AuthRequest, id: string) {
+    const organizationId = req.user?.organizationId;
+    if (!organizationId) throw new Error('Organização não identificada');
+
+    const tour = await prisma.tour.findUnique({
+      where: { id, organizationId }
+    });
+
+    if (!tour) throw new Error('Passeio não encontrado ou acesso negado');
+
+    return await prisma.tour.delete({
+      where: { id }
     });
   }
 }

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -49,18 +50,23 @@ const guides = [
 
 const Guides = () => {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Header />
       
-      <main className="pt-24 pb-20">
-        <div className="container mx-auto px-4">
+      <main className="pt-32 pb-20 relative overflow-hidden">
+        {/* Background Decorations */}
+        <div className="absolute top-1/2 left-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 -z-10" />
+        <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl -z-10" />
+
+        <div className="container mx-auto px-4 relative z-10">
           {/* Page Header */}
-          <div className="mb-12 text-center max-w-2xl mx-auto">
-            <h1 className="font-heading text-3xl md:text-4xl font-bold mb-4">
-              Nossos Guias Especialistas
+          <div className="mb-20 text-center max-w-3xl mx-auto">
+            <span className="badge-category mb-4 inline-block shadow-sm">Nossa Comunidade</span>
+            <h1 className="font-heading text-4xl md:text-5xl font-black mb-6 tracking-tight leading-tight">
+              Guias que transbordam <span className="text-secondary">paixão</span>
             </h1>
-            <p className="text-muted-foreground text-lg">
-              Conheça as pessoas apaixonadas que farão da sua viagem uma experiência inesquecível.
+            <p className="text-muted-foreground text-lg font-medium">
+              Conecte-se com especialistas locais certificados que transformam roteiros simples em histórias extraordinárias.
             </p>
           </div>
 
@@ -122,8 +128,8 @@ const Guides = () => {
             <p className="text-muted-foreground max-w-xl mx-auto mb-8">
               Junte-se à nossa comunidade de especialistas e comece a compartilhar suas paixões com viajantes de todo o mundo.
             </p>
-            <Button size="lg" className="rounded-full font-semibold">
-              Torne-se um Parceiro
+            <Button size="lg" asChild className="rounded-full font-semibold px-8 h-12">
+              <Link to="/register?role=guide">Torne-se um Parceiro</Link>
             </Button>
           </div>
         </div>

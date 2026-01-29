@@ -153,27 +153,27 @@ export default function ToursDashboard() {
                         <Badge variant="secondary" className="bg-green-100 text-green-700 hover:bg-green-100">Ativo</Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                              <span className="sr-only">Abrir menu</span>
-                              <MoreHorizontal className="h-4 w-4" />
+                        <div className="flex justify-end gap-2">
+                          <Link to={`/guide/tours/edit/${tour.id}`}>
+                            <Button variant="outline" size="icon" className="h-8 w-8 text-primary border-primary/20 hover:bg-primary/5 hover:border-primary" title="Editar">
+                              <Edit className="h-4 w-4" />
                             </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-40">
-                            <DropdownMenuLabel>Gerenciar</DropdownMenuLabel>
-                            <DropdownMenuItem className="gap-2 cursor-pointer">
-                              <Edit className="w-4 h-4" /> Editar
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem 
-                              className="gap-2 text-red-600 focus:text-red-700 focus:bg-red-50 cursor-pointer"
-                              onClick={() => deleteMutation.mutate(tour.id)}
-                            >
-                              <Trash2 className="w-4 h-4" /> Excluir
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                          </Link>
+                          
+                          <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-destructive border-destructive/20 hover:bg-destructive/5 hover:border-destructive" 
+                            onClick={() => {
+                              if(confirm('Deseja realmente excluir este passeio?')) {
+                                deleteMutation.mutate(tour.id);
+                              }
+                            }}
+                            title="Excluir"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))

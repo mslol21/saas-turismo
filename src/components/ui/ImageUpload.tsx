@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
@@ -8,11 +8,19 @@ import { toast } from 'sonner';
 interface ImageUploadProps {
   onImagesChange: (urls: string[]) => void;
   maxFiles?: number;
+  defaultValue?: string[];
 }
 
-export const ImageUpload = ({ onImagesChange, maxFiles = 5 }: ImageUploadProps) => {
+export const ImageUpload = ({ onImagesChange, maxFiles = 5, defaultValue = [] }: ImageUploadProps) => {
   const [uploading, setUploading] = useState(false);
-  const [previews, setPreviews] = useState<string[]>([]);
+  const [previews, setPreviews] = useState<string[]>(defaultValue);
+
+  // Sincronizar previews quando o defaultValue mudar (útil para edição)
+  useEffect(() => {
+    if (defaultValue.length > 0 && previews.length === 0) {
+      setPreviews(defaultValue);
+    }
+  }, [defaultValue]);
 
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
     if (previews.length + acceptedFiles.length > maxFiles) {

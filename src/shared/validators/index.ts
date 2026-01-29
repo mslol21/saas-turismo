@@ -12,6 +12,7 @@ export const registerSchema = z.object({
   email: z.string().email("E-mail inválido"),
   password: z.string().min(8, "A senha deve ter pelo menos 8 caracteres"),
   organizationName: z.string().min(3, "Nome da organização inválido").optional(),
+  role: z.enum(["CUSTOMER", "GUIDE", "ADMIN"]).optional(),
 });
 
 // --- TOUR SCHEMAS ---
@@ -26,6 +27,10 @@ export const tourSchema = z.object({
   maxCapacity: z.number().int().positive("Capacidade máxima obrigatória"),
   minAge: z.number().int().nonnegative().optional(),
   images: z.array(z.string().url()).optional(), // URLs das imagens
+  availability: z.array(z.object({
+    date: z.string(),
+    capacity: z.number().int().positive(),
+  })).optional(),
 });
 
 export const updateTourSchema = tourSchema.partial();

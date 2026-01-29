@@ -1,23 +1,19 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../prisma.ts';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { LoginInput, RegisterInput } from '../../shared/validators/index.ts';
 
-const prisma = new PrismaClient();
-
-const ACCESS_TOKEN_EXPIRES = '15m';
+const ACCESS_TOKEN_EXPIRES = '7d';
 const REFRESH_TOKEN_EXPIRES_DAYS = 7;
 
 export class AuthService {
-  async register(input: RegisterInput & { role?: 'CUSTOMER' | 'ADMIN' }) {
+  async register(input: RegisterInput & { role?: 'CUSTOMER' | 'ADMIN' | 'GUIDE' }) {
     const hashedPassword = await bcrypt.hash(input.password, 12);
     const role = input.role || (input.organizationName ? 'ADMIN' : 'CUSTOMER');
 
-    // Transação para garantir que ambos sejam criados ou nenhum
     return await prisma.$transaction(async (tx) => {
       let organizationId = null;
 
-      // 1. Criar a Organização apenas se houver nome (fluxo de Guia)
       if (input.organizationName) {
         const org = await tx.organization.create({
           data: {
@@ -29,7 +25,6 @@ export class AuthService {
         organizationId = org.id;
       }
 
-      // 2. Criar o Usuário
       const user = await tx.user.create({
         data: {
           email: input.email,
@@ -40,20 +35,30 @@ export class AuthService {
         },
       });
 
-      return { user };
+      const accessToken = this.generateAccessToken(user);
+      const refreshToken = await this.generateRefreshToken(user.id);
+
+      return { 
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+          organizationId: user.organizationId,
+        },
+        accessToken,
+        refreshToken 
+      };
     });
   }
 
-  /**
-   * Realiza login e gera tokens
-   */
-  async login(input: LoginInput) {
+  async login(data: LoginInput) {
     const user = await prisma.user.findUnique({
-      where: { email: input.email },
+      where: { email: data.email },
       include: { organization: true },
     });
 
-    if (!user || !(await bcrypt.compare(input.password, user.passwordHash))) {
+    if (!user || !(await bcrypt.compare(data.password, user.passwordHash))) {
       throw new Error('Credenciais inválidas');
     }
 
@@ -64,6 +69,7 @@ export class AuthService {
       user: {
         id: user.id,
         email: user.email,
+        name: user.name,
         role: user.role,
         organizationId: user.organizationId,
       },
@@ -88,7 +94,7 @@ export class AuthService {
     const token = jwt.sign(
       { 
         sub: userId,
-        jti: crypto.randomUUID() // Garante unicidade mesmo se gerado no mesmo milissegundo
+        jti: Math.random().toString(36).substring(7)
       },
       process.env.JWT_REFRESH_SECRET || 'refresh_secret',
       { expiresIn: `${REFRESH_TOKEN_EXPIRES_DAYS}d` }

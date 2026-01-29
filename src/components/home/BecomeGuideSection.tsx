@@ -1,5 +1,6 @@
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Check, ArrowRight } from "lucide-react";
+import { Check, ArrowRight, MapPin } from "lucide-react";
 import guideImage from "@/assets/guide-portrait.jpg";
 
 const benefits = [
@@ -72,9 +73,11 @@ const BecomeGuideSection = () => {
               ))}
             </div>
 
-            <Button size="xl" variant="hero">
-              Começar agora
-              <ArrowRight className="w-5 h-5" />
+            <Button size="xl" variant="hero" asChild>
+              <Link to="/register?role=guide">
+                Começar agora
+                <ArrowRight className="w-5 h-5" />
+              </Link>
             </Button>
           </div>
         </div>
